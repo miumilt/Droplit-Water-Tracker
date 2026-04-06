@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracker_title">Вода</string>
+    <string name="tracker_subtitle">Спокойный ритм, нормальный фокус и понятный прогресс.</string>
+    <string name="goal_reached_message">Цель на сегодня выполнена.</string>
+    <string name="day_reset_message">Сегодняшний день сброшен.</string>
+    <string name="goal_saved_message">Дневная цель обновлена.</string>
+    <string name="large_add_message">Большой объём записан.</string>
+    <string name="save_failed_message">Что-то пошло не так. Попробуй ещё раз.</string>
+    <string name="goal_dialog_title">Изменить дневную цель</string>
+    <string name="goal_dialog_hint">Цель в мл</string>
+    <string name="goal_dialog_supporting">Выбери значение от 1000 до 6000 мл.</string>
+    <string name="goal_dialog_confirm">Сохранить</string>
+    <string name="custom_dialog_title">Добавить свой объём</string>
+    <string name="custom_dialog_hint">Объём в мл</string>
+    <string name="custom_dialog_supporting">Можно указать от 50 до 2000 мл.</string>
+    <string name="custom_dialog_confirm">Добавить воду</string>
+    <string name="drink_dialog_title">Что ты пил сегодня?</string>
+    <string name="drink_dialog_subtitle">Выбери напиток перед добавлением объёма</string>
+    <string name="drink_dialog_confirm">Продолжить</string>
+    <string name="drink_dialog_add_custom">Добавить свой напиток</string>
+    <string name="custom_drink_title">Свой напиток</string>
+    <string name="custom_drink_name_hint">Название напитка</string>
+    <string name="custom_drink_color_hint">Выбери цвет карточки</string>
+    <string name="custom_drink_confirm">Сохранить напиток</string>
+    <string name="reset_dialog_title">Сбросить воду за сегодня?</string>
+    <string name="reset_dialog_body">Все записи воды за сегодняшний день будут удалены.</string>
+    <string name="reset_dialog_confirm">Сбросить</string>
+    <string name="history_empty">История недели появится после первых записей воды.</string>
+    <string name="edit_goal">Изменить цель</string>
+    <string name="reset_day">Сбросить день</string>
+    <string name="adjust_goal">Настроить цель</string>
+    <string name="custom_amount">Свой объём</string>
+    <string name="cancel">Отмена</string>
+</resources>
