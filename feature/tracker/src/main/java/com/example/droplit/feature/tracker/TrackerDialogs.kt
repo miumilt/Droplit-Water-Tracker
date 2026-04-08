@@ -1,9 +1,9 @@
 ﻿package com.example.droplit.feature.tracker
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -47,27 +48,43 @@ internal fun NumberInputDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        containerColor = Color.White.copy(alpha = 0.95f),
+        shape = RoundedCornerShape(30.dp),
+        title = {
+            Text(
+                text = title,
+                color = TrackerInk,
+                style = MaterialTheme.typography.titleLarge,
+                fontFamily = FontFamily.Serif,
+            )
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = supportingText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TrackerMuted,
+                )
                 OutlinedTextField(
                     value = value,
                     onValueChange = { next -> value = next.filter(Char::isDigit) },
                     label = { Text(hint) },
-                    supportingText = { Text(supportingText) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
+                    colors = trackerFieldColors(),
+                    shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { value.toIntOrNull()?.let(onConfirm) }) {
-                Text(confirmLabel)
+                Text(confirmLabel, color = TrackerBlueDeep, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(R.string.cancel), color = TrackerMuted)
             }
         },
     )
@@ -85,24 +102,33 @@ internal fun DrinkPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.drink_dialog_title)) },
+        containerColor = Color.White.copy(alpha = 0.96f),
+        shape = RoundedCornerShape(30.dp),
+        title = {
+            Text(
+                text = stringResource(R.string.drink_dialog_title),
+                color = TrackerInk,
+                style = MaterialTheme.typography.titleLarge,
+                fontFamily = FontFamily.Serif,
+            )
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = stringResource(R.string.drink_dialog_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TrackerMuted,
                 )
                 presets.chunked(2).forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         row.forEach { drink ->
                             DrinkOptionTile(
                                 label = drink.label,
                                 emoji = drink.emoji,
-                                accent = colorFromHex(drink.colorHex),
+                                accent = trackerColorFromHex(drink.colorHex),
                                 selected = currentKey == drink.key,
                                 modifier = Modifier.weight(1f),
                             ) {
@@ -112,7 +138,7 @@ internal fun DrinkPickerDialog(
                     }
                 }
                 TextButton(onClick = onAddCustomDrink) {
-                    Text(stringResource(R.string.drink_dialog_add_custom))
+                    Text(stringResource(R.string.drink_dialog_add_custom), color = TrackerBlueDeep, fontWeight = FontWeight.SemiBold)
                 }
             }
         },
@@ -123,12 +149,12 @@ internal fun DrinkPickerDialog(
                     onPickPreset(selected)
                 },
             ) {
-                Text(stringResource(R.string.drink_dialog_confirm))
+                Text(stringResource(R.string.drink_dialog_confirm), color = TrackerBlueDeep, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(R.string.cancel), color = TrackerMuted)
             }
         },
     )
@@ -145,19 +171,31 @@ internal fun CustomDrinkDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.custom_drink_title)) },
+        containerColor = Color.White.copy(alpha = 0.96f),
+        shape = RoundedCornerShape(30.dp),
+        title = {
+            Text(
+                text = stringResource(R.string.custom_drink_title),
+                color = TrackerInk,
+                style = MaterialTheme.typography.titleLarge,
+                fontFamily = FontFamily.Serif,
+            )
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
                     label = { Text(stringResource(R.string.custom_drink_name_hint)) },
+                    colors = trackerFieldColors(),
+                    shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
                     text = stringResource(R.string.custom_drink_color_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TrackerMuted,
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -168,16 +206,26 @@ internal fun CustomDrinkDialog(
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
+                                .clip(RoundedCornerShape(999.dp))
                                 .clickable { selectedColor = hex },
                             shape = RoundedCornerShape(999.dp),
-                            color = colorFromHex(hex),
-                            border = if (selected) BorderStroke(2.dp, Color.White) else null,
+                            color = trackerColorFromHex(hex),
+                            border = if (selected) BorderStroke(2.dp, TrackerInk) else null,
                         ) {
-                            Column(
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 10.dp),
-                            ) {}
+                                    .padding(vertical = 12.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (selected) {
+                                    Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.82f)) {
+                                        Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                            Text("OK", color = TrackerInk, style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -197,12 +245,12 @@ internal fun CustomDrinkDialog(
                     onConfirm(entry)
                 },
             ) {
-                Text(stringResource(R.string.custom_drink_confirm))
+                Text(stringResource(R.string.custom_drink_confirm), color = TrackerBlueDeep, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(R.string.cancel), color = TrackerMuted)
             }
         },
     )
@@ -217,45 +265,35 @@ private fun DrinkOptionTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val borderColor = if (selected) accent else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-    val background = if (selected) accent.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface
+    val borderColor = if (selected) accent else TrackerLine
+    val background = if (selected) accent.copy(alpha = 0.16f) else Color(0xFFF9FBFF)
 
     Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
         color = background,
         border = BorderStroke(1.dp, borderColor),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Surface(shape = CircleShape, color = accent.copy(alpha = 0.2f)) {
+            Surface(shape = CircleShape, color = accent.copy(alpha = 0.18f)) {
                 Text(
                     text = emoji,
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
+                color = TrackerInk,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(CircleShape)
-                    .background(accent)
-                    .padding(vertical = 1.5.dp),
-            ) {}
         }
     }
-}
-
-private fun colorFromHex(hex: String): Color {
-    return runCatching {
-        Color(android.graphics.Color.parseColor(hex))
-    }.getOrDefault(Color(0xFF3BA8FF))
 }

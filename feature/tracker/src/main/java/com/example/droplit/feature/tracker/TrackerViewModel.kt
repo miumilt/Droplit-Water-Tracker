@@ -6,13 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.droplit.core.domain.HydrationRepository
 import com.example.droplit.core.model.DrinkCatalog
 import com.example.droplit.core.model.DrinkEntry
-import com.example.droplit.core.model.OnboardingDraft
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -24,29 +24,27 @@ class TrackerViewModel(
 
     private val currentDate = MutableStateFlow(LocalDate.now())
     private val _events = MutableSharedFlow<TrackerUiEvent>()
-    val events = _events.asSharedFlow()
+    private val _onboardingCompleted = MutableStateFlow(false)
+    private val _showEntrySurvey = MutableStateFlow(false)
+    private val _sessionGoalMl = MutableStateFlow(2_400)
 
-    val onboardingCompleted: StateFlow<Boolean> = repository.observeOnboardingCompleted()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = false,
-        )
+    val events = _events.asSharedFlow()
+    val onboardingCompleted = _onboardingCompleted.asStateFlow()
+    val showEntrySurvey = _showEntrySurvey.asStateFlow()
 
     val uiState: StateFlow<TrackerUiState> = currentDate
         .flatMapLatest { date ->
             combine(
                 repository.observeConsumedAmount(date),
-                repository.observeDailyGoal(),
-                repository.observeGoalReached(date),
+                _sessionGoalMl,
                 repository.observeDrinkBreakdown(date),
                 repository.observeHistory(endDate = date, days = 7),
-            ) { todayAmount, dailyGoal, goalReached, drinkBreakdown, history ->
+            ) { todayAmount, dailyGoal, drinkBreakdown, history ->
                 TrackerUiState(
                     currentDate = date,
                     todayAmountMl = todayAmount,
                     dailyGoalMl = dailyGoal,
-                    goalReachedToday = goalReached,
+                    goalReachedToday = todayAmount >= dailyGoal,
                     drinkBreakdown = drinkBreakdown,
                     weeklyHistory = history,
                 )
@@ -115,7 +113,7 @@ class TrackerViewModel(
         val sanitizedGoal = goalMl.coerceIn(1_000, 6_000)
         viewModelScope.launch {
             runCatching {
-                repository.updateDailyGoal(sanitizedGoal)
+                _sessionGoalMl.value = sanitizedGoal
             }.onSuccess {
                 _events.emit(TrackerUiEvent.Message("Дневная цель обновлена."))
             }.onFailure {
@@ -124,27 +122,23 @@ class TrackerViewModel(
         }
     }
 
-    fun completeOnboarding(
-        age: Int,
-        goalMl: Int,
-        usedSuggestion: Boolean,
-    ) {
-        val safeAge = age.coerceIn(12, 90)
+    fun completeOnboarding(goalMl: Int) {
         val safeGoal = goalMl.coerceIn(1_000, 6_000)
         viewModelScope.launch {
             runCatching {
-                repository.updateDailyGoal(safeGoal)
-                repository.completeOnboarding(
-                    OnboardingDraft(
-                        age = safeAge,
-                        goalMl = safeGoal,
-                        usedSuggestion = usedSuggestion,
-                    ),
-                )
+                _sessionGoalMl.value = safeGoal
+                _onboardingCompleted.value = true
+                _showEntrySurvey.value = true
+            }.onSuccess {
+                _events.emit(TrackerUiEvent.Message("Тестовый вход активирован."))
             }.onFailure {
                 _events.emit(TrackerUiEvent.Message("Не удалось завершить onboarding. Попробуй ещё раз."))
             }
         }
+    }
+
+    fun dismissEntrySurvey() {
+        _showEntrySurvey.value = false
     }
 
     class Factory(
